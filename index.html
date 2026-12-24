@@ -218,8 +218,21 @@
   .box.info{background:#12243a;border:1.5px solid #2c4c78;color:#d8e6ff}
   .box b{display:block;margin-bottom:6px;font-size:1.02rem}
   .box .note{display:block;margin-top:10px;font-size:.9rem;opacity:.92}
-  .box ol{margin:8px 0 0;padding-inline-start:22px}
-  .box li{margin-bottom:4px}
+  .steps{margin:10px 0 0}
+  .step{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}
+  .step .n{
+    flex:0 0 auto;
+    width:24px;height:24px;
+    border-radius:50%;
+    background:#2c4c78;
+    color:#eaf2ff;
+    font-size:.85rem;
+    font-weight:700;
+    line-height:24px;
+    text-align:center;
+    font-variant-numeric:tabular-nums;
+  }
+  .step .t{flex:1 1 auto}
   footer{
     color:var(--muted);
     font-size:.85rem;
@@ -279,13 +292,13 @@
 <div id="voiceHint" class="box info" hidden>
   <b id="voiceHintTitle">جهازك فيه صوت أمريكان واحد بس</b>
   <span id="voiceHintBody">الصفحة بتعرض الأصوات المتسطّبة على جهازك فعلاً، ومش بتقدر تزوّد صوت مش موجود. ممكن يكون فيه أصوات أمريكان أكتر متاحة لجهازك وتقدر تضيفها.</span>
-  <ol>
-    <li>على أندرويد: الإعدادات ← إمكانية الوصول (Accessibility)</li>
-    <li>تحويل النص لكلام (Text-to-speech output)</li>
-    <li>دوس على الترس ⚙ اللي جنب «المحرّك المفضّل»</li>
-    <li>تثبيت بيانات الصوت (Install voice data)</li>
-    <li>اختار English (United States) ونزّله، وبعدها اعمل تحديث للصفحة</li>
-  </ol>
+  <div class="steps">
+    <div class="step"><span class="n">1</span><span class="t">على أندرويد: الإعدادات ← إمكانية الوصول (Accessibility)</span></div>
+    <div class="step"><span class="n">2</span><span class="t">تحويل النص لكلام (Text-to-speech output)</span></div>
+    <div class="step"><span class="n">3</span><span class="t">دوس على الترس ⚙ اللي جنب «المحرّك المفضّل»</span></div>
+    <div class="step"><span class="n">4</span><span class="t">تثبيت بيانات الصوت (Install voice data)</span></div>
+    <div class="step"><span class="n">5</span><span class="t">اختار English (United States) ونزّله، وبعدها اعمل تحديث للصفحة</span></div>
+  </div>
   <span class="note">على ويندوز: الإعدادات ← الوقت واللغة ← الكلام ← إضافة أصوات. وملاحظة مهمة: الأصوات المتاحة بتختلف حسب المنطقة، وممكن يكون عندك صوت واحد بس ومش هتلاقي غيره.</span>
 </div>
 
