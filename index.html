@@ -16,7 +16,6 @@
     --muted:#9aa9c6;
     --accent:#34d399;
     --accent-ink:#06251a;
-    --danger:#f87171;
     --warn:#fbbf24;
   }
   *{box-sizing:border-box}
@@ -163,6 +162,27 @@
     font-size:.85rem;
     margin-top:-4px;
   }
+  .presets{
+    display:flex;
+    gap:8px;
+    margin-top:12px;
+  }
+  .presets button{
+    flex:1 1 0;
+    min-height:48px;
+    padding:8px 6px;
+    font-size:.95rem;
+    font-weight:600;
+    background:var(--card2);
+    color:var(--text);
+    border:1.5px solid var(--line);
+    border-radius:12px;
+  }
+  .presets button[aria-pressed="true"]{
+    background:var(--accent);
+    color:var(--accent-ink);
+    border-color:var(--accent);
+  }
   select{
     display:block;
     width:100%;
@@ -192,6 +212,7 @@
   }
   .box.err{background:#2a1319;border:1.5px solid #7f2b3a;color:#ffd9df}
   .box.warn{background:#2a2413;border:1.5px solid #7a6320;color:#ffe9b8}
+  .box.info{background:#12243a;border:1.5px solid #2c4c78;color:#d8e6ff}
   .box b{display:block;margin-bottom:6px;font-size:1.02rem}
   .box ol{margin:8px 0 0;padding-inline-start:22px}
   .box li{margin-bottom:4px}
@@ -230,15 +251,20 @@
 
 <div class="panel">
   <div class="rate-head">
-    <label for="rate" style="margin:0">السرعة</label>
+    <label for="rate" style="margin:0">سرعة الصوت</label>
     <span class="val" id="rateVal">1×</span>
   </div>
   <input type="range" id="rate" min="0.5" max="1" step="0.05" value="1" aria-describedby="rateScale">
   <div class="scale" id="rateScale"><span>0.5× أبطأ</span><span>1× طبيعي</span></div>
+  <div class="presets" role="group" aria-label="اختيارات سريعة للسرعة">
+    <button type="button" data-rate="0.5">0.5× أبطأ</button>
+    <button type="button" data-rate="0.75">0.75× متوسط</button>
+    <button type="button" data-rate="1">1× طبيعي</button>
+  </div>
 </div>
 
 <div class="field">
-  <label for="voice">الصوت</label>
+  <label for="voice">الصوت (أمريكان)</label>
   <select id="voice" disabled>
     <option>بجيب الأصوات…</option>
   </select>
@@ -246,19 +272,24 @@
 
 <p id="status" role="status" aria-live="polite"></p>
 
+<div id="oneVoice" class="box info" hidden>
+  <b>جهازك فيه صوت أمريكان واحد بس</b>
+  الصفحة بتعرض الأصوات المتسطّبة على جهازك فعلاً، ومش بتقدر تزوّد صوت مش موجود. لو عايز أصوات أمريكان أكتر، نزّلها من إعدادات أندرويد: النظام ← اللغات والإدخال ← تحويل النص لكلام ← محرّك Google ← نزّل بيانات الصوت، وبعدها اعمل تحديث للصفحة.
+</div>
+
 <div id="noVoice" class="box warn" hidden>
-  <b>مفيش صوت إنجليزي متسطّب على الجهاز</b>
-  المتصفح شايف أصوات، بس مفيش فيهم صوت إنجليزي، فالنطق هيطلع غلط. نزّل صوت إنجليزي من إعدادات أندرويد:
+  <b>مفيش صوت أمريكان متسطّب على الجهاز</b>
+  المتصفح شايف أصوات، بس مفيش فيهم صوت إنجليزي أمريكاني، فالنطق مش هيطلع صح. نزّل صوت أمريكان من إعدادات أندرويد:
   <ol>
     <li>افتح إعدادات الموبايل</li>
     <li>النظام ← اللغات والإدخال ← تحويل النص لكلام (Text-to-speech)</li>
-    <li>اختار محرّك Google Speech Services ← نزّل بيانات الصوت</li>
+    <li>اختار محرّك Google ← نزّل بيانات الصوت</li>
     <li>ارجع للصفحة واعمل تحديث (Refresh)</li>
   </ol>
 </div>
 
 <footer>
-  النطق بيطلع من محرّك الصوت الموجود على موبايلك نفسه، مش من سيرفر. يعني الصفحة مجانية، والشغل بيحصل على الجهاز، والجودة على حسب الصوت المتسطّب عندك. لو الأصوات لسه ما ظهرتش، اعمل تحديث للصفحة.
+  النطق بيطلع من محرّك الصوت الموجود على موبايلك نفسه، مش من سيرفر. يعني الصفحة مجانية، والشغل بيحصل على الجهاز، والجودة على حسب الصوت المتسطّب عندك. القايمة بتعرض أصوات الإنجليزي الأمريكي بس، واللي على جهازك هو اللي هيظهر فيها.
 </footer>
 
 <script>
@@ -276,9 +307,11 @@
   var statusEl = document.getElementById("status");
   var fatalEl  = document.getElementById("fatal");
   var noVoiceEl= document.getElementById("noVoice");
+  var oneVoiceEl = document.getElementById("oneVoice");
+  var presetBtns = [].slice.call(document.querySelectorAll(".presets button"));
 
   var synth = (typeof window !== "undefined") ? window.speechSynthesis : null;
-  var englishVoices = [];
+  var usVoices = [];
   var currentUtterance = null;
   var speaking = false;
   var voicesLoaded = false;
@@ -318,7 +351,14 @@
     s = s.replace(/0+$/, "").replace(/\.$/, "");
     return s + "×";
   }
-  function paintRate() { rateVal.textContent = fmtRate(rateEl.value); }
+  function paintRate() {
+    rateVal.textContent = fmtRate(rateEl.value);
+    var cur = Number(rateEl.value);
+    for (var i = 0; i < presetBtns.length; i++) {
+      var on = Math.abs(Number(presetBtns[i].getAttribute("data-rate")) - cur) < 0.001;
+      presetBtns[i].setAttribute("aria-pressed", on ? "true" : "false");
+    }
+  }
 
   /* ---------- hard stop if the API is missing ---------- */
   if (!synth || typeof window.SpeechSynthesisUtterance !== "function") {
@@ -331,9 +371,18 @@
     return;
   }
 
-  /* ---------- voices ---------- */
-  function isEnglish(v) {
-    return v && typeof v.lang === "string" && v.lang.toLowerCase().indexOf("en") === 0;
+  /* ---------- voices: American English only ---------- */
+  function normLang(l) {
+    return String(l || "").replace(/_/g, "-").toLowerCase();
+  }
+
+  // Only what the browser reports. en-US is the American English tag; a voice
+  // tagged just "en" counts only when its own name says United States.
+  function isUS(v) {
+    var l = normLang(v.lang);
+    if (l === "en-us") return true;
+    if (l === "en" && /(united states|u\.s\.|american|us english)/i.test(v.name || "")) return true;
+    return false;
   }
 
   function pickPreferred(list, wanted) {
@@ -342,16 +391,8 @@
         if (list[i].name === wanted) return list[i];
       }
     }
-    // Prefer a local US or GB English voice, then any local, then the first.
-    var preferLangs = ["en-us", "en_us", "en-gb", "en_gb"];
-    var i2;
-    for (var p = 0; p < preferLangs.length; p++) {
-      for (i2 = 0; i2 < list.length; i2++) {
-        if (String(list[i2].lang).toLowerCase().replace("-", "_") === preferLangs[p] && list[i2].localService) return list[i2];
-      }
-    }
-    for (i2 = 0; i2 < list.length; i2++) {
-      if (list[i2].localService) return list[i2];
+    for (var j = 0; j < list.length; j++) {
+      if (list[j].localService) return list[j];
     }
     return list[0];
   }
@@ -362,21 +403,22 @@
     if (!all.length) return; // nothing reported yet, wait for voiceschanged
 
     voicesLoaded = true;
-    englishVoices = all.filter(isEnglish);
+    usVoices = all.filter(isUS);
 
     var previous = voiceEl.value;
     var wanted = previous && previous !== "__none__" ? previous : (saved.voice || "");
     voiceEl.innerHTML = "";
 
-    if (!englishVoices.length) {
+    if (!usVoices.length) {
       var opt = document.createElement("option");
       opt.value = "__none__";
-      opt.textContent = "مفيش صوت إنجليزي";
+      opt.textContent = "مفيش صوت أمريكان";
       voiceEl.appendChild(opt);
       voiceEl.disabled = true;
       noVoiceEl.hidden = false;
+      oneVoiceEl.hidden = true;
       playEl.disabled = true;
-      setStatus("النطق متوقف لحد ما تضيف صوت إنجليزي.");
+      setStatus("النطق متوقف لحد ما تضيف صوت إنجليزي أمريكاني.");
       return;
     }
 
@@ -384,31 +426,33 @@
     voiceEl.disabled = false;
     playEl.disabled = false;
 
-    for (var i = 0; i < englishVoices.length; i++) {
-      var v = englishVoices[i];
+    for (var i = 0; i < usVoices.length; i++) {
+      var v = usVoices[i];
       var o = document.createElement("option");
       o.value = v.name;
       o.textContent = v.name + " — " + v.lang + (v.localService ? "" : " (أونلاين)");
       voiceEl.appendChild(o);
     }
 
-    var chosen = pickPreferred(englishVoices, wanted);
+    var chosen = pickPreferred(usVoices, wanted);
     if (chosen) voiceEl.value = chosen.name;
 
-    if (englishVoices.length === 1) {
-      setStatus("الصفحة جاهزة. فيه صوت إنجليزي واحد على الجهاز.");
+    if (usVoices.length === 1) {
+      oneVoiceEl.hidden = false;
+      setStatus("الصفحة جاهزة. فيه صوت أمريكان واحد على الجهاز.");
     } else {
-      setStatus("الصفحة جاهزة. فيه " + englishVoices.length + " أصوات إنجليزي على الجهاز.");
+      oneVoiceEl.hidden = true;
+      setStatus("الصفحة جاهزة. فيه " + usVoices.length + " أصوات أمريكان على الجهاز.");
     }
     saveState();
   }
 
   function selectedVoice() {
     var name = voiceEl.value;
-    for (var i = 0; i < englishVoices.length; i++) {
-      if (englishVoices[i].name === name) return englishVoices[i];
+    for (var i = 0; i < usVoices.length; i++) {
+      if (usVoices[i].name === name) return usVoices[i];
     }
-    return englishVoices[0] || null;
+    return usVoices[0] || null;
   }
 
   /* ---------- speaking ---------- */
@@ -426,9 +470,9 @@
       textEl.focus();
       return;
     }
-    if (!englishVoices.length) {
+    if (!usVoices.length) {
       noVoiceEl.hidden = false;
-      setStatus("مفيش صوت إنجليزي متسطّب، فمش هينطق.");
+      setStatus("مفيش صوت أمريكان متسطّب، فمش هينطق.");
       return;
     }
 
@@ -470,7 +514,7 @@
       }
       if (code === "language-unavailable" || code === "voice-unavailable") {
         noVoiceEl.hidden = false;
-        setStatus("الصوت الإنجليزي اللي مختاره مش متاح على الجهاز. جرّب صوت تاني من القايمة.");
+        setStatus("الصوت اللي مختاره مش متاح على الجهاز. جرّب صوت تاني من القايمة.");
         return;
       }
       setStatus("حصلت مشكلة في النطق (" + code + "). جرّب تدوس «اسمع» تاني.");
@@ -512,6 +556,13 @@
       speak();
     }
   });
+
+  for (var b = 0; b < presetBtns.length; b++) {
+    presetBtns[b].addEventListener("click", function () {
+      rateEl.value = this.getAttribute("data-rate");
+      rateEl.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  }
 
   voiceEl.addEventListener("change", function () {
     saveState();
