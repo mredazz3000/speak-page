@@ -214,6 +214,7 @@
   .box.warn{background:#2a2413;border:1.5px solid #7a6320;color:#ffe9b8}
   .box.info{background:#12243a;border:1.5px solid #2c4c78;color:#d8e6ff}
   .box b{display:block;margin-bottom:6px;font-size:1.02rem}
+  .box .note{display:block;margin-top:10px;font-size:.9rem;opacity:.92}
   .box ol{margin:8px 0 0;padding-inline-start:22px}
   .box li{margin-bottom:4px}
   footer{
@@ -272,20 +273,17 @@
 
 <p id="status" role="status" aria-live="polite"></p>
 
-<div id="oneVoice" class="box info" hidden>
-  <b>جهازك فيه صوت أمريكان واحد بس</b>
-  الصفحة بتعرض الأصوات المتسطّبة على جهازك فعلاً، ومش بتقدر تزوّد صوت مش موجود. لو عايز أصوات أمريكان أكتر، نزّلها من إعدادات أندرويد: النظام ← اللغات والإدخال ← تحويل النص لكلام ← محرّك Google ← نزّل بيانات الصوت، وبعدها اعمل تحديث للصفحة.
-</div>
-
-<div id="noVoice" class="box warn" hidden>
-  <b>مفيش صوت أمريكان متسطّب على الجهاز</b>
-  المتصفح شايف أصوات، بس مفيش فيهم صوت إنجليزي أمريكاني، فالنطق مش هيطلع صح. نزّل صوت أمريكان من إعدادات أندرويد:
+<div id="voiceHint" class="box info" hidden>
+  <b id="voiceHintTitle">جهازك فيه صوت أمريكان واحد بس</b>
+  <span id="voiceHintBody">الصفحة بتعرض الأصوات المتسطّبة على جهازك فعلاً، ومش بتقدر تزوّد صوت مش موجود. ممكن يكون فيه أصوات أمريكان أكتر متاحة لجهازك وتقدر تضيفها.</span>
   <ol>
-    <li>افتح إعدادات الموبايل</li>
-    <li>النظام ← اللغات والإدخال ← تحويل النص لكلام (Text-to-speech)</li>
-    <li>اختار محرّك Google ← نزّل بيانات الصوت</li>
-    <li>ارجع للصفحة واعمل تحديث (Refresh)</li>
+    <li>على أندرويد: الإعدادات ← إمكانية الوصول (Accessibility)</li>
+    <li>تحويل النص لكلام (Text-to-speech output)</li>
+    <li>دوس على الترس ⚙ اللي جنب «المحرّك المفضّل»</li>
+    <li>تثبيت بيانات الصوت (Install voice data)</li>
+    <li>اختار English (United States) ونزّله، وبعدها اعمل تحديث للصفحة</li>
   </ol>
+  <span class="note">على ويندوز: الإعدادات ← الوقت واللغة ← الكلام ← إضافة أصوات. وملاحظة مهمة: الأصوات المتاحة بتختلف حسب المنطقة، وممكن يكون عندك صوت واحد بس ومش هتلاقي غيره.</span>
 </div>
 
 <footer>
@@ -306,8 +304,9 @@
   var voiceEl  = document.getElementById("voice");
   var statusEl = document.getElementById("status");
   var fatalEl  = document.getElementById("fatal");
-  var noVoiceEl= document.getElementById("noVoice");
-  var oneVoiceEl = document.getElementById("oneVoice");
+  var hintEl     = document.getElementById("voiceHint");
+  var hintTitle  = document.getElementById("voiceHintTitle");
+  var hintBody   = document.getElementById("voiceHintBody");
   var presetBtns = [].slice.call(document.querySelectorAll(".presets button"));
 
   var synth = (typeof window !== "undefined") ? window.speechSynthesis : null;
@@ -315,6 +314,7 @@
   var currentUtterance = null;
   var speaking = false;
   var voicesLoaded = false;
+  var voicesSeen = false;
 
   /* ---------- saved state ---------- */
   function loadSaved() {
@@ -343,6 +343,21 @@
   function setStatus(msg, live) {
     statusEl.textContent = msg || "";
     statusEl.className = live ? "live" : "";
+  }
+
+  // Fewer than two American voices: say so plainly and give the install path.
+  function showVoiceHint(kind) {
+    if (!kind) { hintEl.hidden = true; return; }
+    hintEl.hidden = false;
+    if (kind === "none") {
+      hintEl.className = "box warn";
+      hintTitle.textContent = "مفيش صوت إنجليزي أمريكاني على الجهاز";
+      hintBody.textContent = "المتصفح شايف أصوات، بس مفيش فيهم صوت أمريكاني، فالنطق مش هيطلع صح. نزّل صوت أمريكان من إعدادات جهازك:";
+    } else {
+      hintEl.className = "box info";
+      hintTitle.textContent = "جهازك فيه صوت أمريكان واحد بس";
+      hintBody.textContent = "الصفحة بتعرض الأصوات المتسطّبة على جهازك فعلاً، ومش بتقدر تزوّد صوت مش موجود. ممكن يكون فيه أصوات أمريكان أكتر متاحة لجهازك وتقدر تضيفها:";
+    }
   }
 
   function fmtRate(v) {
@@ -403,6 +418,7 @@
     if (!all.length) return; // nothing reported yet, wait for voiceschanged
 
     voicesLoaded = true;
+    voicesSeen = true;
     usVoices = all.filter(isUS);
 
     var previous = voiceEl.value;
@@ -415,14 +431,12 @@
       opt.textContent = "مفيش صوت أمريكان";
       voiceEl.appendChild(opt);
       voiceEl.disabled = true;
-      noVoiceEl.hidden = false;
-      oneVoiceEl.hidden = true;
+      showVoiceHint("none");
       playEl.disabled = true;
       setStatus("النطق متوقف لحد ما تضيف صوت إنجليزي أمريكاني.");
       return;
     }
 
-    noVoiceEl.hidden = true;
     voiceEl.disabled = false;
     playEl.disabled = false;
 
@@ -430,7 +444,7 @@
       var v = usVoices[i];
       var o = document.createElement("option");
       o.value = v.name;
-      o.textContent = v.name + " — " + v.lang + (v.localService ? "" : " (أونلاين)");
+      o.textContent = v.name + (v.localService ? "" : " (أونلاين)");
       voiceEl.appendChild(o);
     }
 
@@ -438,10 +452,10 @@
     if (chosen) voiceEl.value = chosen.name;
 
     if (usVoices.length === 1) {
-      oneVoiceEl.hidden = false;
+      showVoiceHint("one");
       setStatus("الصفحة جاهزة. فيه صوت أمريكان واحد على الجهاز.");
     } else {
-      oneVoiceEl.hidden = true;
+      showVoiceHint(null);
       setStatus("الصفحة جاهزة. فيه " + usVoices.length + " أصوات أمريكان على الجهاز.");
     }
     saveState();
@@ -471,7 +485,13 @@
       return;
     }
     if (!usVoices.length) {
-      noVoiceEl.hidden = false;
+      if (!voicesSeen) {
+        // The browser has not reported any voices yet: do not claim the device
+        // has none, because that would send him to the settings for nothing.
+        setStatus("المتصفح لسه ما بلّغش عن أصوات الجهاز. استنى ثانية وجرّب «اسمع» تاني، أو اعمل تحديث للصفحة.");
+        return;
+      }
+      showVoiceHint("none");
       setStatus("مفيش صوت أمريكان متسطّب، فمش هينطق.");
       return;
     }
@@ -513,7 +533,7 @@
         return;
       }
       if (code === "language-unavailable" || code === "voice-unavailable") {
-        noVoiceEl.hidden = false;
+        showVoiceHint("one");
         setStatus("الصوت اللي مختاره مش متاح على الجهاز. جرّب صوت تاني من القايمة.");
         return;
       }
@@ -596,7 +616,12 @@
   var tries = 0;
   var poll = window.setInterval(function () {
     tries++;
-    if (voicesLoaded || tries > 20) { window.clearInterval(poll); return; }
+    if (voicesLoaded) { window.clearInterval(poll); return; }
+    if (tries > 20) {
+      window.clearInterval(poll);
+      setStatus("المتصفح لسه ما بلّغش عن أصوات الجهاز. جرّب تدوس «اسمع»، ولو ما اشتغلتش اعمل تحديث للصفحة.");
+      return;
+    }
     refreshVoices();
   }, 250);
 
