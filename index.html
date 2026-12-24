@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<meta name="color-scheme" content="dark">
+<title>اسمع الجملة بالإنجليزي</title>
+<style>
+  :root{
+    --bg:#0b1220;
+    --card:#141d30;
+    --card2:#1b2740;
+    --line:#2a3855;
+    --text:#e9efff;
+    --muted:#9aa9c6;
+    --accent:#34d399;
+    --accent-ink:#06251a;
+    --danger:#f87171;
+    --warn:#fbbf24;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Naskh Arabic","Noto Sans Arabic",Arial,sans-serif;
+    font-size:17px;
+    line-height:1.6;
+    -webkit-text-size-adjust:100%;
+    padding:16px 16px calc(24px + env(safe-area-inset-bottom));
+    max-width:640px;
+    margin:0 auto;
+  }
+  h1{
+    font-size:1.35rem;
+    line-height:1.45;
+    margin:8px 0 4px;
+    font-weight:700;
+  }
+  .sub{
+    color:var(--muted);
+    font-size:.95rem;
+    margin:0 0 18px;
+  }
+  .field{margin-bottom:16px}
+  label{
+    display:block;
+    font-size:1rem;
+    font-weight:600;
+    margin-bottom:8px;
+    color:var(--text);
+  }
+  textarea{
+    display:block;
+    width:100%;
+    min-height:132px;
+    resize:vertical;
+    background:var(--card);
+    color:var(--text);
+    border:1.5px solid var(--line);
+    border-radius:16px;
+    padding:14px;
+    font-family:inherit;
+    font-size:1.1rem;
+    line-height:1.6;
+    direction:ltr;
+    text-align:left;
+    -webkit-user-select:text;
+    user-select:text;
+  }
+  textarea::placeholder{color:#6b7a99}
+  textarea:focus,select:focus,input[type=range]:focus,button:focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:2px;
+  }
+  .row{
+    display:flex;
+    gap:10px;
+    margin-bottom:18px;
+  }
+  button{
+    font-family:inherit;
+    font-size:1.1rem;
+    font-weight:700;
+    border:none;
+    border-radius:16px;
+    min-height:60px;
+    padding:14px 18px;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+    touch-action:manipulation;
+  }
+  #play{
+    flex:2 1 0;
+    background:var(--accent);
+    color:var(--accent-ink);
+  }
+  #play:disabled{opacity:.5;cursor:not-allowed}
+  #stop{
+    flex:1 1 0;
+    background:var(--card2);
+    color:var(--text);
+    border:1.5px solid var(--line);
+  }
+  #stop:disabled{opacity:.5;cursor:not-allowed}
+  .panel{
+    background:var(--card);
+    border:1.5px solid var(--line);
+    border-radius:16px;
+    padding:14px;
+    margin-bottom:16px;
+  }
+  .rate-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-bottom:6px;
+  }
+  .rate-head .val{
+    font-variant-numeric:tabular-nums;
+    font-weight:700;
+    color:var(--accent);
+    font-size:1.05rem;
+  }
+  input[type=range]{
+    -webkit-appearance:none;
+    appearance:none;
+    width:100%;
+    height:40px;
+    background:transparent;
+    margin:0;
+    touch-action:manipulation;
+  }
+  input[type=range]::-webkit-slider-runnable-track{
+    height:8px;
+    border-radius:8px;
+    background:var(--line);
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    appearance:none;
+    width:30px;
+    height:30px;
+    margin-top:-11px;
+    border-radius:50%;
+    background:var(--accent);
+    border:3px solid #0b1220;
+  }
+  input[type=range]::-moz-range-track{
+    height:8px;
+    border-radius:8px;
+    background:var(--line);
+  }
+  input[type=range]::-moz-range-thumb{
+    width:26px;height:26px;border-radius:50%;
+    background:var(--accent);border:3px solid #0b1220;
+  }
+  .scale{
+    display:flex;
+    justify-content:space-between;
+    color:var(--muted);
+    font-size:.85rem;
+    margin-top:-4px;
+  }
+  select{
+    display:block;
+    width:100%;
+    min-height:56px;
+    background:var(--card);
+    color:var(--text);
+    border:1.5px solid var(--line);
+    border-radius:16px;
+    padding:12px;
+    font-family:inherit;
+    font-size:1rem;
+  }
+  select:disabled{opacity:.6}
+  #status{
+    min-height:1.6em;
+    margin:0 0 4px;
+    color:var(--muted);
+    font-size:.98rem;
+  }
+  #status.live{color:var(--accent)}
+  .box{
+    border-radius:16px;
+    padding:14px;
+    margin:0 0 16px;
+    font-size:.98rem;
+    line-height:1.65;
+  }
+  .box.err{background:#2a1319;border:1.5px solid #7f2b3a;color:#ffd9df}
+  .box.warn{background:#2a2413;border:1.5px solid #7a6320;color:#ffe9b8}
+  .box b{display:block;margin-bottom:6px;font-size:1.02rem}
+  .box ol{margin:8px 0 0;padding-inline-start:22px}
+  .box li{margin-bottom:4px}
+  footer{
+    color:var(--muted);
+    font-size:.85rem;
+    line-height:1.7;
+    margin-top:22px;
+    border-top:1px solid var(--line);
+    padding-top:14px;
+  }
+  [hidden]{display:none !important}
+</style>
+</head>
+<body>
+
+<h1>اكتب الجملة بالإنجليزي واسمعها</h1>
+<p class="sub">اكتب أو الزق جملة إنجليزية، ودوس «اسمع». تقدر تبطّأ السرعة عشان تسمع النطق مظبوط.</p>
+
+<div id="fatal" class="box err" hidden>
+  <b>المتصفح ده مش بيدعم النطق</b>
+  الصفحة بتستخدم خاصية النطق الموجودة في المتصفح نفسه (Web Speech)، والمتصفح اللي بتستخدمه مش بيوفّرها. افتح الصفحة في تطبيق Google Chrome على أندرويد وجرّب تاني.
+</div>
+
+<div class="field">
+  <label for="sentence">الجملة بالإنجليزي</label>
+  <textarea id="sentence" dir="ltr" lang="en" inputmode="text"
+    placeholder="Type or paste an English sentence here"
+    autocomplete="off" autocapitalize="sentences" spellcheck="false"></textarea>
+</div>
+
+<div class="row">
+  <button id="play" type="button">اسمع</button>
+  <button id="stop" type="button">وقف</button>
+</div>
+
+<div class="panel">
+  <div class="rate-head">
+    <label for="rate" style="margin:0">السرعة</label>
+    <span class="val" id="rateVal">1×</span>
+  </div>
+  <input type="range" id="rate" min="0.5" max="1" step="0.05" value="1" aria-describedby="rateScale">
+  <div class="scale" id="rateScale"><span>0.5× أبطأ</span><span>1× طبيعي</span></div>
+</div>
+
+<div class="field">
+  <label for="voice">الصوت</label>
+  <select id="voice" disabled>
+    <option>بجيب الأصوات…</option>
+  </select>
+</div>
+
+<p id="status" role="status" aria-live="polite"></p>
+
+<div id="noVoice" class="box warn" hidden>
+  <b>مفيش صوت إنجليزي متسطّب على الجهاز</b>
+  المتصفح شايف أصوات، بس مفيش فيهم صوت إنجليزي، فالنطق هيطلع غلط. نزّل صوت إنجليزي من إعدادات أندرويد:
+  <ol>
+    <li>افتح إعدادات الموبايل</li>
+    <li>النظام ← اللغات والإدخال ← تحويل النص لكلام (Text-to-speech)</li>
+    <li>اختار محرّك Google Speech Services ← نزّل بيانات الصوت</li>
+    <li>ارجع للصفحة واعمل تحديث (Refresh)</li>
+  </ol>
+</div>
+
+<footer>
+  النطق بيطلع من محرّك الصوت الموجود على موبايلك نفسه، مش من سيرفر. يعني الصفحة مجانية، والشغل بيحصل على الجهاز، والجودة على حسب الصوت المتسطّب عندك. لو الأصوات لسه ما ظهرتش، اعمل تحديث للصفحة.
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORE_KEY = "speakPage.v1";
+
+  var textEl   = document.getElementById("sentence");
+  var playEl   = document.getElementById("play");
+  var stopEl   = document.getElementById("stop");
+  var rateEl   = document.getElementById("rate");
+  var rateVal  = document.getElementById("rateVal");
+  var voiceEl  = document.getElementById("voice");
+  var statusEl = document.getElementById("status");
+  var fatalEl  = document.getElementById("fatal");
+  var noVoiceEl= document.getElementById("noVoice");
+
+  var synth = (typeof window !== "undefined") ? window.speechSynthesis : null;
+  var englishVoices = [];
+  var currentUtterance = null;
+  var speaking = false;
+  var voicesLoaded = false;
+
+  /* ---------- saved state ---------- */
+  function loadSaved() {
+    try {
+      var raw = window.localStorage.getItem(STORE_KEY);
+      if (!raw) return {};
+      var obj = JSON.parse(raw);
+      return (obj && typeof obj === "object") ? obj : {};
+    } catch (e) { return {}; }
+  }
+  function saveState() {
+    try {
+      window.localStorage.setItem(STORE_KEY, JSON.stringify({
+        text: textEl.value,
+        rate: rateEl.value,
+        voice: voiceEl.value || ""
+      }));
+    } catch (e) { /* private mode / storage full: nothing to do */ }
+  }
+
+  var saved = loadSaved();
+  if (typeof saved.text === "string") textEl.value = saved.text;
+  if (typeof saved.rate === "string" && saved.rate !== "") rateEl.value = saved.rate;
+
+  /* ---------- status ---------- */
+  function setStatus(msg, live) {
+    statusEl.textContent = msg || "";
+    statusEl.className = live ? "live" : "";
+  }
+
+  function fmtRate(v) {
+    var n = Number(v);
+    var s = (Math.round(n * 100) / 100).toFixed(2);
+    s = s.replace(/0+$/, "").replace(/\.$/, "");
+    return s + "×";
+  }
+  function paintRate() { rateVal.textContent = fmtRate(rateEl.value); }
+
+  /* ---------- hard stop if the API is missing ---------- */
+  if (!synth || typeof window.SpeechSynthesisUtterance !== "function") {
+    fatalEl.hidden = false;
+    playEl.disabled = true;
+    stopEl.disabled = true;
+    rateEl.disabled = true;
+    voiceEl.innerHTML = '<option>مش متاح</option>';
+    setStatus("");
+    return;
+  }
+
+  /* ---------- voices ---------- */
+  function isEnglish(v) {
+    return v && typeof v.lang === "string" && v.lang.toLowerCase().indexOf("en") === 0;
+  }
+
+  function pickPreferred(list, wanted) {
+    if (wanted) {
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].name === wanted) return list[i];
+      }
+    }
+    // Prefer a local US or GB English voice, then any local, then the first.
+    var preferLangs = ["en-us", "en_us", "en-gb", "en_gb"];
+    var i2;
+    for (var p = 0; p < preferLangs.length; p++) {
+      for (i2 = 0; i2 < list.length; i2++) {
+        if (String(list[i2].lang).toLowerCase().replace("-", "_") === preferLangs[p] && list[i2].localService) return list[i2];
+      }
+    }
+    for (i2 = 0; i2 < list.length; i2++) {
+      if (list[i2].localService) return list[i2];
+    }
+    return list[0];
+  }
+
+  function refreshVoices() {
+    var all = [];
+    try { all = synth.getVoices() || []; } catch (e) { all = []; }
+    if (!all.length) return; // nothing reported yet, wait for voiceschanged
+
+    voicesLoaded = true;
+    englishVoices = all.filter(isEnglish);
+
+    var previous = voiceEl.value;
+    var wanted = previous && previous !== "__none__" ? previous : (saved.voice || "");
+    voiceEl.innerHTML = "";
+
+    if (!englishVoices.length) {
+      var opt = document.createElement("option");
+      opt.value = "__none__";
+      opt.textContent = "مفيش صوت إنجليزي";
+      voiceEl.appendChild(opt);
+      voiceEl.disabled = true;
+      noVoiceEl.hidden = false;
+      playEl.disabled = true;
+      setStatus("النطق متوقف لحد ما تضيف صوت إنجليزي.");
+      return;
+    }
+
+    noVoiceEl.hidden = true;
+    voiceEl.disabled = false;
+    playEl.disabled = false;
+
+    for (var i = 0; i < englishVoices.length; i++) {
+      var v = englishVoices[i];
+      var o = document.createElement("option");
+      o.value = v.name;
+      o.textContent = v.name + " — " + v.lang + (v.localService ? "" : " (أونلاين)");
+      voiceEl.appendChild(o);
+    }
+
+    var chosen = pickPreferred(englishVoices, wanted);
+    if (chosen) voiceEl.value = chosen.name;
+
+    if (englishVoices.length === 1) {
+      setStatus("الصفحة جاهزة. فيه صوت إنجليزي واحد على الجهاز.");
+    } else {
+      setStatus("الصفحة جاهزة. فيه " + englishVoices.length + " أصوات إنجليزي على الجهاز.");
+    }
+    saveState();
+  }
+
+  function selectedVoice() {
+    var name = voiceEl.value;
+    for (var i = 0; i < englishVoices.length; i++) {
+      if (englishVoices[i].name === name) return englishVoices[i];
+    }
+    return englishVoices[0] || null;
+  }
+
+  /* ---------- speaking ---------- */
+  function resetButtons() {
+    speaking = false;
+    currentUtterance = null;
+    playEl.textContent = "اسمع";
+    stopEl.disabled = true;
+  }
+
+  function speak() {
+    var text = (textEl.value || "").trim();
+    if (!text) {
+      setStatus("اكتب جملة الأول.");
+      textEl.focus();
+      return;
+    }
+    if (!englishVoices.length) {
+      noVoiceEl.hidden = false;
+      setStatus("مفيش صوت إنجليزي متسطّب، فمش هينطق.");
+      return;
+    }
+
+    // Stop whatever is playing before starting again.
+    try { synth.cancel(); } catch (e) {}
+
+    var u = new window.SpeechSynthesisUtterance(text);
+    var v = selectedVoice();
+    if (v) {
+      u.voice = v;
+      u.lang = v.lang;
+    } else {
+      u.lang = "en-US";
+    }
+    u.rate = Number(rateEl.value) || 1;
+    u.pitch = 1;
+    u.volume = 1;
+
+    u.onstart = function () {
+      speaking = true;
+      playEl.textContent = "بيتكلم…";
+      stopEl.disabled = false;
+      setStatus("بيتكلم…", true);
+    };
+    u.onend = function () {
+      resetButtons();
+      setStatus("خلص. تقدر تدوس «اسمع» تاني.");
+    };
+    u.onerror = function (ev) {
+      var code = ev && ev.error ? String(ev.error) : "unknown";
+      resetButtons();
+      if (code === "interrupted" || code === "canceled") {
+        setStatus("اتوقف.");
+        return;
+      }
+      if (code === "not-allowed") {
+        setStatus("المتصفح منع النطق. دوس «اسمع» تاني.");
+        return;
+      }
+      if (code === "language-unavailable" || code === "voice-unavailable") {
+        noVoiceEl.hidden = false;
+        setStatus("الصوت الإنجليزي اللي مختاره مش متاح على الجهاز. جرّب صوت تاني من القايمة.");
+        return;
+      }
+      setStatus("حصلت مشكلة في النطق (" + code + "). جرّب تدوس «اسمع» تاني.");
+    };
+
+    currentUtterance = u;
+    playEl.textContent = "بيتكلم…";
+    stopEl.disabled = false;
+    setStatus("بيتكلم…", true);
+
+    // Chrome on Android sometimes drops an utterance queued in the same tick
+    // as cancel(), so give it a beat.
+    window.setTimeout(function () {
+      try {
+        synth.speak(u);
+      } catch (e) {
+        resetButtons();
+        setStatus("المتصفح رفض النطق. جرّب تاني.");
+      }
+    }, 60);
+  }
+
+  function stopSpeaking() {
+    try { synth.cancel(); } catch (e) {}
+    resetButtons();
+    setStatus("اتوقف.");
+  }
+
+  /* ---------- wiring ---------- */
+  playEl.addEventListener("click", speak);
+  stopEl.addEventListener("click", stopSpeaking);
+
+  rateEl.addEventListener("input", function () {
+    paintRate();
+    saveState();
+    // Changing the speed while it is talking restarts it at the new speed.
+    if (speaking && (textEl.value || "").trim()) {
+      stopSpeaking();
+      speak();
+    }
+  });
+
+  voiceEl.addEventListener("change", function () {
+    saveState();
+    if (speaking) {
+      stopSpeaking();
+    }
+  });
+
+  textEl.addEventListener("input", saveState);
+  textEl.addEventListener("change", saveState);
+
+  // Ctrl/Cmd+Enter speaks too, handy on a keyboard.
+  textEl.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      speak();
+    }
+  });
+
+  if (typeof synth.addEventListener === "function") {
+    synth.addEventListener("voiceschanged", refreshVoices);
+  } else {
+    synth.onvoiceschanged = refreshVoices;
+  }
+
+  paintRate();
+  stopEl.disabled = true;
+  refreshVoices();
+
+  // Some Android builds only report voices after the first call settles.
+  var tries = 0;
+  var poll = window.setInterval(function () {
+    tries++;
+    if (voicesLoaded || tries > 20) { window.clearInterval(poll); return; }
+    refreshVoices();
+  }, 250);
+
+  // Nothing to keep talking to when the page goes away.
+  window.addEventListener("pagehide", function () {
+    try { synth.cancel(); } catch (e) {}
+  });
+})();
+</script>
+</body>
+</html>
